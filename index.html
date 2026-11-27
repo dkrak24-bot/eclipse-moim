@@ -445,6 +445,46 @@
   .al-dot{width:7px;height:7px;border-radius:50%;background:#B5603F;flex:none;margin-top:7px}
   .al-empty{font-size:13.5px;color:#A1968A;text-align:center;padding:22px 0}
 
+  /* ── 내 프로필(닉네임) ───────────────── */
+  .profile-btn{
+    display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 8px;
+    border-radius:999px;background:#FFFDF8;border:1px solid #E9E0D0;color:#4B4136;
+    font-size:16px;font-weight:600;box-shadow:0 1px 2px rgba(120,100,70,.05);
+    transition:background .15s,box-shadow .15s;max-width:190px;
+  }
+  .profile-btn:hover{background:#FFFDF4;box-shadow:0 2px 6px rgba(120,100,70,.1)}
+  .profile-btn .p-avatar{
+    width:26px;height:26px;flex:none;border-radius:9px;background:#F7EFE2;
+    display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;
+  }
+  .profile-btn .p-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .profile-btn .p-edit{flex:none;font-size:12px;color:#B0A291;line-height:1}
+  .profile-btn:hover .p-edit{color:#A2662F}
+  .profile-btn.unnamed{color:#A1958A;font-weight:500}
+
+  /* ── 아바타 선택 ─────────────────────── */
+  .emoji-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+  .emoji-chip{
+    width:46px;height:46px;border-radius:13px;border:1px solid #E9E0D0;background:#FFFDF8;
+    display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;
+    transition:border-color .15s,background .15s,box-shadow .15s,transform .1s;
+  }
+  .emoji-chip:hover{background:#FBF6EC}
+  .emoji-chip:active{transform:scale(.96)}
+  .emoji-chip.sel{border-color:#C08A52;background:#F7E6CC;box-shadow:0 0 0 2px rgba(192,138,82,.16)}
+
+  /* 새 메시지 배지 · 내 메시지 · 나 표시 */
+  .tab .count[hidden]{display:none}
+  .tab .count.hot{background:#B5603F;color:#FFF8F0}
+  .msg.mine .bubble{background:#FFF8EC;border-color:#EEDFC6}
+  .m-me{
+    display:inline-flex;align-items:center;margin-left:6px;vertical-align:middle;
+    font-size:11px;font-weight:700;color:#A2662F;background:#F7E6CC;
+    border-radius:999px;padding:2px 7px;letter-spacing:0;
+  }
+  .live.off{background:#F2EADC;color:#A6947E}
+  .live.off i{background:#C9BEA9;box-shadow:none}
+
   @media (max-width:1100px){
     .sidebar{width:320px}
     .text{font-size:21px;line-height:30px}
@@ -502,6 +542,15 @@
     .guide-btn{font-size:12px;padding:6px 10px;gap:5px;flex:0 0 auto;justify-content:center;min-width:0;white-space:nowrap}
     .guide-btn .ico{font-size:11px}
     .logout{font-size:12px;padding:6px 2px;flex:none}
+    .live{display:none}
+    .topbar .leader-top{display:none}  /* 모바일에서는 프로필 버튼이 같은 자리를 쓴다 */
+    .tab .count:not(.hot){display:none} /* 폰에서는 새 메시지 배지만 표시해 탭 4개가 한 줄에 들어간다 */
+    .profile-btn{height:30px;padding:0 10px 0 6px;font-size:12px;gap:5px;max-width:120px;flex:0 1 auto;min-width:0}
+    .profile-btn .p-edit{font-size:10px}
+    .profile-btn .p-avatar{width:20px;height:20px;font-size:11px;border-radius:7px}
+    .emoji-chip{width:40px;height:40px;border-radius:11px;font-size:18px}
+    .emoji-pick{gap:6px}
+    .m-me{font-size:9.5px;padding:1px 5px;margin-left:4px}
 
     /* 탭: 한 줄 가로 스트립(넘치면 부드럽게 가로 스크롤) */
     .tabs{flex:none;gap:5px;padding:0 12px 9px 6px;align-items:center}
@@ -741,6 +790,7 @@
     .alarm-badge{right:-1px;top:-5px;min-width:15px;height:15px;font-size:9px;padding:0 3px}
     .guide-btn{font-size:11px;padding:5px 8px}
     .logout{font-size:11px}
+    .profile-btn{height:28px;padding:0 8px 0 5px;font-size:11px;max-width:104px}
     .topbar-right{gap:6px}
     .invite-btn{height:27px;padding:0 8px 0 6px;font-size:11px}
     .meta-right{gap:6px}
@@ -772,6 +822,9 @@
     </div>
     <button class="leader leader-top" type="button" data-leader aria-label="신양재"><span>🦊</span>신양재</button>
     <div class="topbar-right">
+      <button class="profile-btn unnamed" id="profileBtn" type="button" title="내 이름 바꾸기" aria-label="내 이름 바꾸기">
+        <span class="p-avatar" aria-hidden="true">👤</span><span class="p-name">이름 정하기</span><span class="p-edit" aria-hidden="true">✎</span>
+      </button>
       <span class="live"><i></i>ON 2 명</span>
       <button class="alarm-btn" type="button" data-alarm aria-label="알람" aria-haspopup="dialog">
         <span class="alarm-ico" aria-hidden="true">🔔</span>
@@ -793,9 +846,9 @@
         </svg>
         <span>대회의실</span><span class="count" id="tabCountHall">4</span>
       </button>
-      <button class="tab" data-tab="command"><span class="tab-ico">💙</span><span>지휘실</span></button>
-      <button class="tab" data-tab="hub"><span class="tab-ico">💼</span><span>비서룸</span></button>
-      <button class="tab" data-tab="lounge"><span class="tab-ico"><span class="plum"></span></span><span>라운지</span></button>
+      <button class="tab" data-tab="command"><span class="tab-ico">💙</span><span>지휘실</span><span class="count" hidden>0</span></button>
+      <button class="tab" data-tab="hub"><span class="tab-ico">💼</span><span>비서룸</span><span class="count" hidden>0</span></button>
+      <button class="tab" data-tab="lounge"><span class="tab-ico"><span class="plum"></span></span><span>라운지</span><span class="count" hidden>0</span></button>
     </div>
     <div class="tab-right">
       <button class="leader" id="leaderBtn" type="button" data-leader><span>🦊</span>신양재</button>
@@ -1053,15 +1106,61 @@
   <button class="banner-x" type="button" aria-label="알림 닫기">✕</button>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
-  /* ── 데이터 ─────────────────────────────────────── */
-  const MEMBERS = [
+  /* ── Firebase 실시간 연결 ─────────────────────────── */
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBrt3I-telM6ZHA1Jv4oZlySez2cI45tho",
+    authDomain: "dkrak24-552b1.firebaseapp.com",
+    databaseURL: "https://dkrak24-552b1-default-rtdb.firebaseio.com",
+    projectId: "dkrak24-552b1",
+    storageBucket: "dkrak24-552b1.firebasestorage.app",
+    messagingSenderId: "597319858071",
+    appId: "1:597319858071:web:77888e0bfeb4d1a3b136d2",
+    measurementId: "G-PL2P6K00TM"
+  };
+  const DB_ROOT = 'eclipse-moim';
+  let rtdb = null;
+  let netState = 'connecting';            /* connecting | online | offline */
+  try {
+    if (window.firebase && typeof firebase.initializeApp === 'function') {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      rtdb = firebase.database();
+    }
+  } catch (e) {
+    console.warn('[moim] Firebase 초기화 실패', e);
+    rtdb = null;
+  }
+  const SERVER_TS = () => (window.firebase && firebase.database) ? firebase.database.ServerValue.TIMESTAMP : Date.now();
+
+  /* ── 내 이름(닉네임) ─────────────────────────────── */
+  const NICK_KEY = 'eclipse-moim-nick-v1';
+  const UID_KEY  = 'eclipse-moim-uid-v1';
+  const EMOJI_KEY = 'eclipse-moim-emoji-v1';
+  const readLS = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  const writeLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  let MY_UID = readLS(UID_KEY, '');
+  if (!MY_UID) {
+    MY_UID = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    writeLS(UID_KEY, MY_UID);
+  }
+  let MY_NAME = String(readLS(NICK_KEY, '') || '').trim().slice(0, 20);
+  let MY_EMOJI = readLS(EMOJI_KEY, '🙂') || '🙂';
+  const MY_JOINED_AT = Date.now();
+  let pendingSend = null;                 /* 이름을 정하기 전에 보내려던 메시지 */
+
+  const BASE_MEMBERS = [
     {name:'신양재', role:'대장님', last:'접속 중', emoji:'🦊', on:true, status:'online', task:'보탐 확인 · 지휘실 지시', note:'이클립스 삐뽀터는목사. 지휘실에서 복숭아에게 지시를 내립니다.'},
     {name:'복숭아', role:'신양재 비서실', last:'접속 중', emoji:'🍑', on:true, status:'online', task:'보탐 알림 · 출첵 대행', note:'신양재 님의 비서. 보스 알람, 라운지 출첵, 일정 정리를 맡습니다.'}
   ];
+  const BASE_NAMES = BASE_MEMBERS.map(m => m.name);
+  let MEMBERS = BASE_MEMBERS.slice();
+  let membersDB = {};
 
+  const myRole = () => MY_NAME === '신양재' ? '대장님' : (MY_NAME === '복숭아' ? '신양재 비서실' : '게스트');
   const STATUS_LABEL = {online:'접속 중', reporting:'보고 중', waiting:'대기'};
-  const INVITE_LINK = 'https://pickle.app/join/eclipse-moim';
+  const INVITE_LINK = 'https://dkrak24-bot.github.io/eclipse-moim/';
   const onlineCount = () => MEMBERS.filter(m => m.on).length;
   const statusOf = m => m.status || (m.on ? 'online' : 'waiting');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1084,19 +1183,40 @@
   const shCountEl = document.querySelector('.sh-count');
   const shOnlineEl = document.querySelector('.sh-online');
 
+  function renderProfileChip() {
+    const btn = document.getElementById('profileBtn');
+    if (!btn) return;
+    btn.querySelector('.p-avatar').textContent = MY_NAME ? MY_EMOJI : '👤';
+    btn.querySelector('.p-name').textContent = MY_NAME || '이름 정하기';
+    btn.classList.toggle('unnamed', !MY_NAME);
+    btn.title = MY_NAME ? `${MY_NAME} · 내 이름 바꾸기` : '내 이름 정하기';
+    btn.setAttribute('aria-label', MY_NAME ? `${MY_NAME} · 내 이름 바꾸기` : '내 이름 정하기');
+  }
+
   function renderMembers() {
-    listEl.innerHTML = MEMBERS.map((m, i) => `
+    listEl.innerHTML = MEMBERS.map((m, i) => {
+      const me = m.name === MY_NAME;
+      return `
       <button class="member" type="button" data-i="${i}">
         <span class="m-avatar">${m.emoji}</span>
         <span class="m-text">
-          <span class="m-name">${esc(m.name)}</span>
+          <span class="m-name">${esc(m.name)}${me ? '<span class="m-me">나</span>' : ''}</span>
           <span class="m-sub">${esc(m.role)} · ${esc(m.last)}</span>
         </span>
         <span class="m-dot ${m.on ? 'on' : ''}"></span>
-      </button>`).join('');
+      </button>`;
+    }).join('');
     shCountEl.textContent = MEMBERS.length + '명';
     shOnlineEl.textContent = 'ON ' + onlineCount();
-    liveEl.innerHTML = '<i></i>ON ' + onlineCount() + ' 명';
+    updateLiveState();
+  }
+
+  function updateLiveState() {
+    if (!liveEl) return;
+    liveEl.classList.toggle('off', netState !== 'online');
+    liveEl.innerHTML = '<i></i>' + (netState === 'online'
+      ? 'ON ' + onlineCount() + ' 명'
+      : (netState === 'connecting' ? '연결 중' : '오프라인'));
   }
 
   function renderHub() {
@@ -1137,6 +1257,107 @@
     renderMembers();
     renderHub();
     renderAlarmBadge();
+    renderProfileChip();
+  }
+
+  /* ── 참여 멤버 (Firebase 실시간) ────────────────── */
+  function rebuildMembers() {
+    const rows = Object.entries(membersDB || {}).map(([id, m]) => {
+      if (!m || typeof m !== 'object') return null;
+      const name = typeof m.name === 'string' ? m.name.trim().slice(0, 20) : '';
+      if (!name) return null;
+      return {
+        id,
+        name,
+        role: typeof m.role === 'string' && m.role ? m.role.slice(0, 20) : '게스트',
+        emoji: typeof m.emoji === 'string' && m.emoji ? m.emoji.slice(0, 4) : '🙂',
+        online: m.online === true,
+        joinedAt: typeof m.joinedAt === 'number' ? m.joinedAt : 0
+      };
+    }).filter(Boolean);
+
+    const out = BASE_MEMBERS.map(b => {
+      const same = rows.filter(r => r.name === b.name);
+      let online = same.some(r => r.online);
+      if (!online && MY_NAME === b.name) online = true;      /* 내가 이 이름으로 접속 중 */
+      return {...b, online, on: online, last: online ? '접속 중' : '오프라인',
+              status: online ? 'online' : 'waiting'};
+    });
+
+    /* 복숭아는 신양재 님이 접속해 있을 때 함께 접속 중으로 표시 */
+    const leader = out.find(m => m.name === '신양재');
+    const peach = out.find(m => m.name === '복숭아');
+    if (leader && peach) {
+      peach.online = leader.online;
+      peach.on = leader.online;
+      peach.last = leader.online ? '접속 중' : '오프라인';
+      peach.status = leader.online ? 'online' : 'waiting';
+    }
+
+    /* 초대·입장한 멤버 */
+    const guests = rows.filter(r => !BASE_NAMES.includes(r.name));
+    if (MY_NAME && !BASE_NAMES.includes(MY_NAME) && !guests.some(r => r.id === MY_UID)) {
+      guests.push({id: MY_UID, name: MY_NAME, role: myRole(), emoji: MY_EMOJI, online: true, joinedAt: MY_JOINED_AT});
+    }
+    /* 초대 대기 행과 실제 접속 행이 같은 이름으로 겹치면 하나만 남긴다 (접속 중 우선) */
+    const picked = new Map();
+    guests.forEach(r => {
+      const prev = picked.get(r.name);
+      if (!prev) { picked.set(r.name, r); return; }
+      if (r.online && !prev.online) picked.set(r.name, r);
+      else if (!!r.online === !!prev.online && (r.joinedAt || 0) < (prev.joinedAt || 0)) picked.set(r.name, r);
+    });
+    [...picked.values()].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0)).forEach(r => {
+      out.push({
+        name: r.name, role: r.role || '게스트',
+        last: r.online ? '접속 중' : '초대 대기',
+        emoji: r.emoji || '🙂', on: r.online, online: r.online,
+        status: r.online ? 'online' : 'waiting',
+        task: r.online ? '모임방에 접속 중' : '초대를 수락하면 입장합니다',
+        note: `${r.role || '게스트'}${r.online ? '. 지금 모임방에 접속해 있습니다.' : '. 초대 링크로 참여를 기다리는 중입니다.'}`,
+        uid: r.id
+      });
+    });
+
+    MEMBERS = out;
+    renderAll();
+    updateChatCounts();
+  }
+
+  /* 내 접속 상태를 Firebase에 알리고, 끊기면 자동으로 오프라인 처리 */
+  function publishPresence() {
+    if (!rtdb || !MY_NAME) return;
+    try {
+      const ref = rtdb.ref(`${DB_ROOT}/members/${MY_UID}`);
+      ref.update({
+        name: MY_NAME, role: myRole(), emoji: MY_EMOJI,
+        online: true, joinedAt: MY_JOINED_AT, from: 'join', lastSeen: SERVER_TS()
+      });
+      ref.onDisconnect().update({online: false, lastSeen: SERVER_TS()});
+    } catch (e) {
+      console.warn('[moim] 접속 상태 저장 실패', e);
+    }
+  }
+
+  function startRealtime() {
+    if (!rtdb) {
+      netState = 'offline';
+      updateLiveState();
+      return;
+    }
+    rtdb.ref('.info/connected').on('value', snap => {
+      const on = !!snap.val();
+      netState = on ? 'online' : 'offline';
+      updateLiveState();
+      if (on) publishPresence();
+    }, err => { console.warn('[moim] 연결 상태 구독 실패', err); });
+
+    rtdb.ref(`${DB_ROOT}/members`).on('value', snap => {
+      membersDB = snap.val() || {};
+      rebuildMembers();
+    }, err => { console.warn('[moim] 멤버 구독 실패', err); });
+
+    Object.keys(CHAT_ROOMS).forEach(subscribeRoom);
   }
 
   /* ── 참여 멤버 접이식 시트 (모바일) ─────────────── */
@@ -1179,9 +1400,33 @@
     hub: document.getElementById('room-hub'),
     lounge: document.getElementById('room-lounge')
   };
+  let activeRoom = 'hall';
+  const unread = {hall:0, command:0, hub:0, lounge:0};
+
+  function paintTabBadges() {
+    Object.keys(CHAT_ROOMS).forEach(room => {
+      const badge = document.querySelector(`.tab[data-tab="${room}"] .count`);
+      if (!badge) return;
+      const n = msgCount(room);
+      badge.textContent = n > 99 ? '99+' : String(n);
+      badge.hidden = n === 0;
+      badge.classList.toggle('hot', unread[room] > 0);
+      badge.setAttribute('aria-label', unread[room] > 0 ? `새 메시지 ${unread[room]}개` : `메시지 ${n}개`);
+    });
+  }
+
+  function markUnread(room) {
+    if (room === activeRoom) return;
+    unread[room] = Math.min(99, unread[room] + 1);
+    paintTabBadges();
+  }
+
   tabs.forEach(t => t.addEventListener('click', () => {
     tabs.forEach(x => x.classList.toggle('active', x === t));
-    Object.entries(rooms).forEach(([k, el]) => { el.hidden = k !== t.dataset.tab; });
+    activeRoom = t.dataset.tab;
+    Object.entries(rooms).forEach(([k, el]) => { el.hidden = k !== activeRoom; });
+    if (unread[activeRoom]) { unread[activeRoom] = 0; paintTabBadges(); }
+    scrollRoom(activeRoom);
     /* 좁은 화면에서 선택한 탭이 스트립 밖으로 나가 있으면 보이게 */
     if (isPhone()) {
       try { t.scrollIntoView({block:'nearest', inline:'nearest', behavior:'smooth'}); } catch (e) {}
@@ -1190,6 +1435,7 @@
 
   /* ── 모달 ───────────────────────────────────────── */
   const scrim = document.getElementById('scrim');
+  const modal = document.getElementById('modal');
   const modalTitle = document.getElementById('modalTitle');
   const modalSub = document.getElementById('modalSub');
   const modalBody = document.getElementById('modalBody');
@@ -1212,7 +1458,7 @@
       markReadOnClose = false;
       renderAlarmBadge();
     }
-    if (lastFocus) lastFocus.focus();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   scrim.addEventListener('click', e => { if (e.target === scrim) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && scrim.classList.contains('open')) closeModal(); });
@@ -1283,6 +1529,7 @@
   /* 새 알림: 목록·배지 + (알람 켜짐이면) 상단 배너·소리·브라우저 알림 */
   function pushNotification(n) {
     NOTIS.unshift({icon:n.icon, title:n.title, body:n.body, time:'방금', unread:true});
+    if (NOTIS.length > 60) NOTIS.length = 60;
     renderAlarmBadge();
     if (document.getElementById('alarmList')) refreshAlarmList();
     if (!alarmOn) return;
@@ -1385,6 +1632,77 @@
     });
   });
 
+  /* ── 내 이름 정하기 ─────────────────────────────── */
+  const AVATARS = ['🙂','🦊','🍑','🐱','🐶','🐻','🦁','🌟','🎮'];
+
+  function openProfileModal() {
+    openModal('내 이름', '모임방에서 보일 이름입니다. 이 기기에 저장되고, 참여 멤버 목록으로 모두에게 공유됩니다.', `
+      <div class="invite">
+        <div class="field">
+          <label for="nickInput">이름 또는 닉네임</label>
+          <input id="nickInput" type="text" maxlength="20" value="${esc(MY_NAME)}" placeholder="예: 홍길동" autocomplete="off" enterkeyhint="done">
+        </div>
+        <div class="field">
+          <label>아바타</label>
+          <div class="emoji-pick" id="emojiPick">
+            ${AVATARS.map(e => `<button class="emoji-chip ${e === MY_EMOJI ? 'sel' : ''}" type="button" data-emoji="${e}" aria-label="아바타 ${e}" aria-pressed="${e === MY_EMOJI}">${e}</button>`).join('')}
+          </div>
+        </div>
+        <p class="hint" id="nickHint" role="alert"></p>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" data-close>나중에</button>
+        <button class="btn primary" type="button" id="saveNickBtn">저장</button>
+      </div>`);
+
+    const nameEl = document.getElementById('nickInput');
+    const hintEl = document.getElementById('nickHint');
+    let picked = MY_EMOJI;
+
+    document.getElementById('emojiPick').addEventListener('click', e => {
+      const chip = e.target.closest('.emoji-chip');
+      if (!chip) return;
+      picked = chip.dataset.emoji;
+      document.querySelectorAll('#emojiPick .emoji-chip').forEach(c => {
+        const sel = c === chip;
+        c.classList.toggle('sel', sel);
+        c.setAttribute('aria-pressed', String(sel));
+      });
+    });
+
+    function save() {
+      const name = nameEl.value.replace(/\s+/g, ' ').trim().slice(0, 20);
+      if (!name) {
+        hintEl.textContent = '이름 또는 닉네임을 입력해 주세요.';
+        nameEl.focus();
+        return;
+      }
+      MY_NAME = name;
+      if (picked === '🙂' && name === '신양재') picked = '🦊';
+      if (picked === '🙂' && name === '복숭아') picked = '🍑';
+      MY_EMOJI = picked;
+      writeLS(NICK_KEY, MY_NAME);
+      writeLS(EMOJI_KEY, MY_EMOJI);
+      publishPresence();
+      rebuildMembers();
+      closeModal();
+      showToast(`${MY_NAME} 님으로 입장했습니다.`);
+      if (pendingSend) {
+        const job = pendingSend;
+        pendingSend = null;
+        setTimeout(() => sendMessage(job.room, job.input, job.text), 60);
+      }
+    }
+
+    document.getElementById('saveNickBtn').addEventListener('click', save);
+    nameEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); save(); }
+    });
+    setTimeout(() => nameEl.focus({preventScroll:true}), 120);
+  }
+
+  document.getElementById('profileBtn').addEventListener('click', () => openProfileModal());
+
   /* ── 사람 초대 ──────────────────────────────────── */
   async function copyText(text) {
     try {
@@ -1439,12 +1757,12 @@
     const hintEl = document.getElementById('inviteHint');
 
     document.getElementById('copyLinkBtn').addEventListener('click', async () => {
-      await copyText(linkEl.value);
-      showToast('초대 링크를 복사했습니다.');
+      const ok = await copyText(linkEl.value);
+      showToast(ok ? '초대 링크를 복사했습니다.' : '복사에 실패했습니다. 링크를 길게 눌러 복사해 주세요.');
     });
 
     function submitInvite() {
-      const name = nameEl.value.replace(/\s+/g, ' ').trim();
+      const name = nameEl.value.replace(/\s+/g, ' ').trim().slice(0, 20);
       if (!name) {
         hintEl.textContent = '이름 또는 닉네임을 입력해 주세요.';
         nameEl.focus();
@@ -1455,14 +1773,17 @@
         nameEl.focus();
         return;
       }
-      const role = roleEl.value.replace(/\s+/g, ' ').trim() || '게스트';
-      MEMBERS.push({
-        name, role, last:'초대 대기', emoji:'✉️', on:false,
-        status:'waiting', task:'초대를 수락하면 입장합니다',
-        note:`${role}. 초대 링크로 참여를 기다리는 중입니다.`
-      });
-      renderAll();
-      saveChat();
+      const role = roleEl.value.replace(/\s+/g, ' ').trim().slice(0, 20) || '게스트';
+      const id = 'inv_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const rec = {name, role, emoji:'✉️', online:false, joinedAt: Date.now(), from:'invite'};
+      membersDB[id] = rec;
+      rebuildMembers();
+      if (rtdb) {
+        rtdb.ref(`${DB_ROOT}/members/${id}`).set(rec).catch(err => {
+          console.warn('[moim] 초대 저장 실패', err);
+          showToast('초대를 서버에 저장하지 못했습니다.');
+        });
+      }
       closeModal();
       showToast(`${name} 님을 초대했습니다.`);
       pushNotification({
@@ -1497,9 +1818,9 @@
         <span class="badge ${m.on ? 'on' : ''}">${m.on ? 'ON' : 'OFF'}</span>
       </div>`).join('');
     openModal('멤버별 접속 안내',
-      `신양재 님과 복숭아는 앱에 접속해 있을 때만 온라인으로 표시됩니다. 현재 ${MEMBERS.length}명 중 ${onlineCount()}명이 접속 중입니다.`,
+      `참여 멤버는 앱에 접속해 있을 때만 온라인으로 표시됩니다. 현재 ${MEMBERS.length}명 중 ${onlineCount()}명이 접속 중입니다.`,
       `<div class="modal-list">${rows}</div>
-       <div class="modal-foot">복숭아는 신양재 님의 앱이 열려 있는 동안에만 응답합니다. 접속이 끊긴 동안 보낸 지시는 대기열에 쌓였다가 다음 접속 때 전달됩니다.</div>
+       <div class="modal-foot">초대 링크(${INVITE_LINK})로 들어온 사람은 자기 이름을 정하면 이 목록에 바로 추가됩니다. 접속이 끊기면 자동으로 오프라인으로 바뀝니다.</div>
        <div class="actions"><button class="btn primary" data-close>확인</button></div>`);
   });
 
@@ -1511,7 +1832,7 @@
       `${m.role} · ${m.on ? '지금 접속 중' : m.last + ' 마지막 접속'}`,
       `<div class="modal-list"><div class="mrow">
          <span class="m-avatar">${m.emoji}</span>
-         <span class="m-text"><span class="m-name">${esc(m.name)}</span><span class="m-sub">${esc(m.note)}</span></span>
+         <span class="m-text"><span class="m-name">${esc(m.name)}</span><span class="m-sub">${esc(m.note || m.role)}</span></span>
          <span class="badge ${m.on ? 'on' : ''}">${m.on ? 'ON' : 'OFF'}</span>
        </div></div>
        <div class="actions"><button class="btn" data-close>닫기</button></div>`);
@@ -1546,121 +1867,145 @@
 
   /* ── 로그아웃 ───────────────────────────────────── */
   document.getElementById('logoutBtn').addEventListener('click', () => {
-    openModal('로그아웃', '이 창을 닫으면 다시 로그인해야 합니다.',
+    openModal('로그아웃', '이 창을 닫으면 다시 입장해야 합니다. 내 이름은 이 기기에 남습니다.', 
       `<div class="actions"><button class="btn" data-close>취소</button>
        <button class="btn danger" id="confirmLogout">로그아웃</button></div>`);
   });
   modalBody.addEventListener('click', e => {
-    if (e.target.id === 'confirmLogout') { closeModal(); showToast('로그아웃되었습니다.'); }
+    if (e.target.id === 'confirmLogout') {
+      closeModal();
+      if (rtdb) {
+        try { rtdb.ref(`${DB_ROOT}/members/${MY_UID}`).update({online:false, lastSeen:SERVER_TS()}); } catch (err) {}
+      }
+      showToast('로그아웃되었습니다.');
+    }
   });
 
-  /* ── 채팅 입력 · 저장 ───────────────────────────── */
-  const CHAT_KEY = 'eclipse-moim-chat-v1';
-  const BASE_MEMBER_COUNT = MEMBERS.length;
+  /* ── 채팅 · Firebase Realtime Database ──────────── */
   const CHAT_ROOMS = {
-    hall:    {list:'#room-hall .stream',    countEl:'countHall',    fmt:n => `${n}개 메시지`},
-    command: {list:'#room-command .stream', countEl:'countCommand', fmt:n => `지시 ${n}건`},
-    hub:     {list:'#room-hub .hub-feed',   countEl:'hubFeedCount', fmt:n => `메시지 ${n}개`},
-    lounge:  {list:'#room-lounge .stream',  countEl:'countLounge',  fmt:n => `메시지 ${n}개`}
+    hall:    {list:'#room-hall .stream',    countEl:'countHall',    fmt:n => `${n}개 메시지`, label:'대회의실'},
+    command: {list:'#room-command .stream', countEl:'countCommand', fmt:n => `지시 ${n}건`,   label:'지휘실'},
+    hub:     {list:'#room-hub .hub-feed',   countEl:'hubFeedCount', fmt:n => `메시지 ${n}개`, label:'비서룸'},
+    lounge:  {list:'#room-lounge .stream',  countEl:'countLounge',  fmt:n => `메시지 ${n}개`, label:'라운지'}
   };
-  const sent = {hall:[], command:[], hub:[], lounge:[]};
+  const seen = {hall:new Set(), command:new Set(), hub:new Set(), lounge:new Set()};
+
   const nowHM = () => {
     const d = new Date();
     return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
   };
+  const hm = ts => {
+    const d = new Date(ts);
+    if (isNaN(d)) return nowHM();
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  };
 
-  function saveChat() {
-    try {
-      localStorage.setItem(CHAT_KEY, JSON.stringify({
-        messages: sent,
-        members: MEMBERS.slice(BASE_MEMBER_COUNT).map(m => ({
-          name:m.name, role:m.role, last:m.last, emoji:m.emoji,
-          on:!!m.on, status:statusOf(m), task:m.task, note:m.note
-        }))
-      }));
-    } catch (e) { /* 저장 공간이 없거나 막혀 있으면 무시하고 계속 동작 */ }
-  }
-
-  function loadChat() {
-    let data = null;
-    try {
-      const raw = localStorage.getItem(CHAT_KEY);
-      if (!raw) return;
-      data = JSON.parse(raw);
-    } catch (e) { return; }
-    if (!data || typeof data !== 'object') return;
-
-    if (Array.isArray(data.members)) {
-      data.members.forEach(m => {
-        if (!m || typeof m.name !== 'string' || !m.name.trim()) return;
-        if (MEMBERS.some(x => x.name === m.name)) return;
-        MEMBERS.push({
-          name: m.name.slice(0,20),
-          role: (typeof m.role === 'string' && m.role ? m.role : '게스트').slice(0,20),
-          last: typeof m.last === 'string' ? m.last : '초대 대기',
-          emoji: typeof m.emoji === 'string' && m.emoji ? m.emoji : '✉️',
-          on: !!m.on,
-          status: m.status === 'online' ? 'online' : (m.status === 'reporting' ? 'reporting' : 'waiting'),
-          task: typeof m.task === 'string' ? m.task : '초대를 수락하면 입장합니다',
-          note: typeof m.note === 'string' ? m.note : '초대 링크로 참여를 기다리는 중입니다.'
-        });
-      });
-    }
-
-    if (data.messages && typeof data.messages === 'object') {
-      Object.keys(sent).forEach(room => {
-        if (!Array.isArray(data.messages[room])) return;
-        data.messages[room].forEach(m => {
-          if (!m || typeof m.text !== 'string' || !m.text.trim()) return;
-          sent[room].push({
-            text: m.text.slice(0,500),
-            time: typeof m.time === 'string' ? m.time : nowHM()
-          });
-        });
-      });
-    }
-  }
-
-  function addMessage(room, msg, scroll) {
+  function msgCount(room) {
     const conf = CHAT_ROOMS[room];
     const list = conf && document.querySelector(conf.list);
-    if (!list) return;
-    const art = document.createElement('article');
-    art.className = 'msg';
-    art.innerHTML = `<div class="avatar">🦊</div>
-      <div class="msg-main">
-        <div class="who"><b>신양재</b><span>대장님</span></div>
-        <div class="bubble"><p class="text">${esc(msg.text).replace(/\r?\n/g, '<br>')}</p></div>
-        <div class="msg-time">${esc(msg.time)}</div>
-      </div>`;
-    list.appendChild(art);
-    if (scroll) {
-      const sc = document.querySelector(`#room-${room} .stream`);
-      if (sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
-    }
+    return list ? list.querySelectorAll('.msg').length : 0;
   }
 
   function updateChatCounts() {
     Object.entries(CHAT_ROOMS).forEach(([room, conf]) => {
+      const n = msgCount(room);
       const el = document.getElementById(conf.countEl);
-      const list = document.querySelector(conf.list);
-      const n = list ? list.querySelectorAll('.msg').length : 0;
       if (el) el.textContent = conf.fmt(n);
-      if (room === 'hall') {
-        const tabCount = document.getElementById('tabCountHall');
-        if (tabCount) tabCount.textContent = n;
-      }
+    });
+    paintTabBadges();
+  }
+
+  function scrollRoom(room) {
+    if (room !== activeRoom) return;
+    const sc = document.querySelector(`#room-${room} .stream`);
+    if (sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
+  }
+
+  function appendMessage(room, msg, scroll) {
+    const conf = CHAT_ROOMS[room];
+    if (!conf) return;
+    const list = document.querySelector(conf.list);
+    if (!list) return;
+    const mine = !!(msg.uid && msg.uid === MY_UID);
+    const time = msg.time || (msg.ts ? hm(msg.ts) : nowHM());
+    const art = document.createElement('article');
+    art.className = 'msg' + (mine ? ' mine' : '');
+    if (msg.key) art.dataset.key = msg.key;
+    art.innerHTML = `<div class="avatar">${esc(msg.emoji || '🙂')}</div>
+      <div class="msg-main">
+        <div class="who"><b>${esc(msg.name || '게스트')}</b><span>${esc(msg.role || '게스트')}</span></div>
+        <div class="bubble"><p class="text">${esc(msg.text || '').replace(/\r?\n/g, '<br>')}</p></div>
+        <div class="msg-time">${esc(time)}</div>
+      </div>`;
+    list.appendChild(art);
+    if (scroll) scrollRoom(room);
+  }
+
+  function subscribeRoom(room) {
+    if (!rtdb) return;
+    const q = rtdb.ref(`${DB_ROOT}/rooms/${room}/messages`).limitToLast(300);
+    q.once('value').then(snap => {
+      snap.forEach(ch => {
+        const key = ch.key;
+        if (seen[room].has(key)) return;
+        seen[room].add(key);
+        appendMessage(room, Object.assign({}, ch.val() || {}, {key}), false);
+      });
+      updateChatCounts();
+      /* 이후 새로 추가되는 메시지만 실시간으로 받는다 */
+      q.on('child_added', ch => {
+        const key = ch.key;
+        if (seen[room].has(key)) return;
+        seen[room].add(key);
+        const v = ch.val() || {};
+        appendMessage(room, Object.assign({}, v, {key}), true);
+        updateChatCounts();
+        if (v.uid && v.uid === MY_UID) return;   /* 내가 보낸 메시지는 알리지 않음 */
+        markUnread(room);
+        pushNotification({
+          icon: v.emoji || '💬',
+          title: `${v.name || '게스트'} · ${CHAT_ROOMS[room].label}`,
+          body: String(v.text || '').slice(0, 80)
+        });
+      }, err => { console.warn('[moim] 실시간 수신 실패', err); });
+    }).catch(err => {
+      console.warn('[moim] 채팅 불러오기 실패', err);
+      showToast('채팅을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.');
     });
   }
 
-  function sendMessage(room, input) {
-    const text = input.value.replace(/\s+/g, ' ').trim();
+  function sendMessage(room, input, presetText) {
+    const text = (presetText != null ? presetText : input.value).replace(/\s+/g, ' ').trim();
     if (!text) { input.focus({preventScroll:true}); return; }
-    const msg = {text: text.slice(0,500), time: nowHM()};
-    sent[room].push(msg);
-    addMessage(room, msg, true);
-    updateChatCounts();
-    saveChat();
+    if (!MY_NAME) {                       /* 이름을 아직 정하지 않았다면 먼저 이름을 받는다 */
+      pendingSend = {room, input, text};
+      openProfileModal();
+      return;
+    }
+    const msg = {
+      text: text.slice(0, 500), name: MY_NAME, role: myRole(),
+      emoji: MY_EMOJI, uid: MY_UID, time: nowHM(), ts: Date.now()
+    };
+    if (rtdb) {
+      try {
+        const ref = rtdb.ref(`${DB_ROOT}/rooms/${room}/messages`).push();
+        const key = ref.key;
+        seen[room].add(key);
+        appendMessage(room, Object.assign({key}, msg), true);
+        updateChatCounts();
+        ref.set(msg).catch(err => {
+          console.warn('[moim] 메시지 전송 실패', err);
+          showToast('메시지를 보내지 못했습니다. 연결을 확인해 주세요.');
+        });
+      } catch (e) {
+        console.warn('[moim] 메시지 전송 예외', e);
+        showToast('메시지를 보내지 못했습니다.');
+      }
+    } else {
+      appendMessage(room, Object.assign({key:'local-' + Date.now()}, msg), true);
+      updateChatCounts();
+      showToast('오프라인 상태입니다. 이 기기에만 표시됩니다.');
+    }
     input.value = '';
     input.focus({preventScroll:true});
   }
@@ -1678,15 +2023,13 @@
     });
   });
 
-  function renderChat() {
-    Object.keys(sent).forEach(room => sent[room].forEach(m => addMessage(room, m, false)));
-    updateChatCounts();
-  }
-
   /* ── 시작 ───────────────────────────────────────── */
-  loadChat();
   renderAll();
-  renderChat();
+  rebuildMembers();          /* 기본 멤버(신양재·복숭아) + 아직 비어 있는 DB 상태 */
+  updateChatCounts();
+  startRealtime();
+  if (!MY_NAME) setTimeout(openProfileModal, 400);
+
 </script>
 
 </body>
