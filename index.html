@@ -192,6 +192,27 @@
   }
   .msg-time{margin-top:11px;font-size:15px;color:#A99E90;letter-spacing:0}
 
+  /* ── 채팅 입력 ────────────────────────── */
+  .composer{
+    flex:none;display:flex;align-items:center;gap:10px;
+    padding:10px 14px 12px;border-top:1px solid #EAE1D2;background:#F7F1E7;
+  }
+  .composer-input{
+    flex:1 1 auto;min-width:0;height:46px;padding:0 16px;
+    border-radius:14px;border:1px solid #E4DAC8;background:#FFFDF8;color:#3B332A;
+    font:inherit;font-size:17px;letter-spacing:-0.2px;
+    box-shadow:0 1px 2px rgba(130,110,80,.05);
+  }
+  .composer-input::placeholder{color:#AEA394}
+  .composer-input:focus{outline:2px solid #E4D2B8;outline-offset:1px;border-color:#DCC9AB}
+  .composer-send{
+    flex:none;height:46px;padding:0 22px;border-radius:14px;
+    background:var(--accent);color:#FFF9F0;font-size:16px;font-weight:700;letter-spacing:-0.2px;
+    box-shadow:0 1px 2px rgba(140,100,60,.18);transition:background .15s,transform .1s;
+  }
+  .composer-send:hover{background:#A2662F}
+  .composer-send:active{transform:translateY(1px)}
+
   /* ── 사이드바 ─────────────────────────── */
   .sidebar{
     position:relative;width:396px;flex:none;background:var(--bg-side);
@@ -278,7 +299,7 @@
   .btn.danger:hover{background:#A4532F}
 
   .toast{
-    position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);
+    position:fixed;left:50%;bottom:86px;transform:translate(-50%,14px);
     width:max-content;max-width:calc(100% - 32px);
     background:#3B332A;color:#FCF8EF;font-size:15px;letter-spacing:-0.2px;
     padding:13px 22px;border-radius:14px;box-shadow:0 10px 30px rgba(60,45,30,.22);
@@ -539,6 +560,11 @@
     .mention{padding:0 3px;border-radius:5px}
     .msg-time{margin-top:7px;font-size:11px}
 
+    /* 채팅 입력: 메시지 아래 · 참여 멤버 시트 위에 고정 */
+    .composer{padding:7px 10px 9px;gap:7px}
+    .composer-input{height:42px;padding:0 13px;border-radius:12px;font-size:16px}
+    .composer-send{height:42px;padding:0 16px;border-radius:12px;font-size:15px}
+
     /* 참여 멤버: 하단 접이식 시트 */
     .sidebar{
       width:auto;flex:none;max-height:none;border-top:1px solid #E7DDCB;
@@ -592,7 +618,7 @@
     .actions{margin-top:14px;gap:8px}
     .actions .btn{flex:1 1 0;min-width:0;height:44px;font-size:14.5px;padding:0 12px}
     .toast{
-      bottom:calc(64px + env(safe-area-inset-bottom,0px));
+      bottom:calc(112px + env(safe-area-inset-bottom,0px));
       font-size:12.5px;padding:10px 16px;border-radius:12px;
       max-width:calc(100% - 28px);text-align:center;line-height:1.4;
     }
@@ -722,6 +748,9 @@
     .room-meta .count{font-size:11px}
     .tab{height:34px;font-size:12.5px;padding:0 8px}
     .leader{height:30px;font-size:12px;padding:0 8px}
+    .composer{padding:6px 8px 8px;gap:6px}
+    .composer-input{height:40px;padding:0 11px;font-size:16px}
+    .composer-send{height:40px;padding:0 13px;font-size:14.5px}
     .text{font-size:14.5px;line-height:22px}
     .sidebar.open .members{max-height:40dvh}
   }
@@ -762,7 +791,7 @@
           <path d="M5 10.6v8.2M9.7 10.6v8.2M14.3 10.6v8.2M19 10.6v8.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
           <path d="M3.2 19.3h17.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
         </svg>
-        <span>대회의실</span><span class="count">4</span>
+        <span>대회의실</span><span class="count" id="tabCountHall">4</span>
       </button>
       <button class="tab" data-tab="command"><span class="tab-ico">💙</span><span>지휘실</span></button>
       <button class="tab" data-tab="hub"><span class="tab-ico">💼</span><span>비서룸</span></button>
@@ -787,7 +816,7 @@
         </div>
         <div class="room-meta">
           <span class="desc">전체 지시 · 보고</span>
-          <span class="meta-right"><span class="count">4개 메시지</span><button class="invite-btn" type="button" data-invite><span class="inv-ico" aria-hidden="true">＋</span>사람 초대</button></span>
+          <span class="meta-right"><span class="count" id="countHall">4개 메시지</span><button class="invite-btn" type="button" data-invite><span class="inv-ico" aria-hidden="true">＋</span>사람 초대</button></span>
         </div>
       </div>
 
@@ -838,6 +867,11 @@
           </div>
         </article>
       </div>
+
+      <form class="composer" data-room="hall" autocomplete="off">
+        <input class="composer-input" type="text" name="message" placeholder="대회의실에 메시지 보내기" aria-label="대회의실 메시지 입력" maxlength="500" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="composer-send" type="submit">전송</button>
+      </form>
     </section>
 
     <!-- 지휘실 -->
@@ -849,7 +883,7 @@
         </div>
         <div class="room-meta">
           <span class="desc">대장님 지시 · 복숭아 보고</span>
-          <span class="meta-right"><span class="count">지시 2건</span><button class="invite-btn" type="button" data-invite><span class="inv-ico" aria-hidden="true">＋</span>사람 초대</button></span>
+          <span class="meta-right"><span class="count" id="countCommand">지시 2건</span><button class="invite-btn" type="button" data-invite><span class="inv-ico" aria-hidden="true">＋</span>사람 초대</button></span>
         </div>
       </div>
 
@@ -888,6 +922,11 @@
           </div>
         </article>
       </div>
+
+      <form class="composer" data-room="command" autocomplete="off">
+        <input class="composer-input" type="text" name="message" placeholder="지휘실에 지시를 남기기" aria-label="지휘실 메시지 입력" maxlength="500" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="composer-send" type="submit">전송</button>
+      </form>
     </section>
 
     <!-- 비서룸 -->
@@ -912,7 +951,7 @@
         </div>
 
         <div class="hub-block">
-          <div class="hub-head"><h3>복숭아 보고 피드</h3><span>오늘</span></div>
+          <div class="hub-head"><h3>복숭아 보고 피드</h3><span id="hubFeedCount">메시지 2개</span></div>
           <div class="hub-feed">
             <article class="msg">
               <div class="avatar">🍑</div>
@@ -934,6 +973,11 @@
           </div>
         </div>
       </div>
+
+      <form class="composer" data-room="hub" autocomplete="off">
+        <input class="composer-input" type="text" name="message" placeholder="비서룸에 메시지 보내기" aria-label="비서룸 메시지 입력" maxlength="500" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="composer-send" type="submit">전송</button>
+      </form>
     </section>
 
     <!-- 라운지 -->
@@ -945,7 +989,7 @@
         </div>
         <div class="room-meta">
           <span class="desc">대장님 · 비서 잡담</span>
-          <span class="meta-right"><span class="count">메시지 2개</span><button class="invite-btn" type="button" data-invite><span class="inv-ico" aria-hidden="true">＋</span>사람 초대</button></span>
+          <span class="meta-right"><span class="count" id="countLounge">메시지 2개</span><button class="invite-btn" type="button" data-invite><span class="inv-ico" aria-hidden="true">＋</span>사람 초대</button></span>
         </div>
       </div>
 
@@ -972,6 +1016,11 @@
           </div>
         </article>
       </div>
+
+      <form class="composer" data-room="lounge" autocomplete="off">
+        <input class="composer-input" type="text" name="message" placeholder="라운지에 메시지 보내기" aria-label="라운지 메시지 입력" maxlength="500" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="composer-send" type="submit">전송</button>
+      </form>
     </section>
 
     <!-- 사이드바 -->
@@ -1413,6 +1462,7 @@
         note:`${role}. 초대 링크로 참여를 기다리는 중입니다.`
       });
       renderAll();
+      saveChat();
       closeModal();
       showToast(`${name} 님을 초대했습니다.`);
       pushNotification({
@@ -1504,8 +1554,139 @@
     if (e.target.id === 'confirmLogout') { closeModal(); showToast('로그아웃되었습니다.'); }
   });
 
+  /* ── 채팅 입력 · 저장 ───────────────────────────── */
+  const CHAT_KEY = 'eclipse-moim-chat-v1';
+  const BASE_MEMBER_COUNT = MEMBERS.length;
+  const CHAT_ROOMS = {
+    hall:    {list:'#room-hall .stream',    countEl:'countHall',    fmt:n => `${n}개 메시지`},
+    command: {list:'#room-command .stream', countEl:'countCommand', fmt:n => `지시 ${n}건`},
+    hub:     {list:'#room-hub .hub-feed',   countEl:'hubFeedCount', fmt:n => `메시지 ${n}개`},
+    lounge:  {list:'#room-lounge .stream',  countEl:'countLounge',  fmt:n => `메시지 ${n}개`}
+  };
+  const sent = {hall:[], command:[], hub:[], lounge:[]};
+  const nowHM = () => {
+    const d = new Date();
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  };
+
+  function saveChat() {
+    try {
+      localStorage.setItem(CHAT_KEY, JSON.stringify({
+        messages: sent,
+        members: MEMBERS.slice(BASE_MEMBER_COUNT).map(m => ({
+          name:m.name, role:m.role, last:m.last, emoji:m.emoji,
+          on:!!m.on, status:statusOf(m), task:m.task, note:m.note
+        }))
+      }));
+    } catch (e) { /* 저장 공간이 없거나 막혀 있으면 무시하고 계속 동작 */ }
+  }
+
+  function loadChat() {
+    let data = null;
+    try {
+      const raw = localStorage.getItem(CHAT_KEY);
+      if (!raw) return;
+      data = JSON.parse(raw);
+    } catch (e) { return; }
+    if (!data || typeof data !== 'object') return;
+
+    if (Array.isArray(data.members)) {
+      data.members.forEach(m => {
+        if (!m || typeof m.name !== 'string' || !m.name.trim()) return;
+        if (MEMBERS.some(x => x.name === m.name)) return;
+        MEMBERS.push({
+          name: m.name.slice(0,20),
+          role: (typeof m.role === 'string' && m.role ? m.role : '게스트').slice(0,20),
+          last: typeof m.last === 'string' ? m.last : '초대 대기',
+          emoji: typeof m.emoji === 'string' && m.emoji ? m.emoji : '✉️',
+          on: !!m.on,
+          status: m.status === 'online' ? 'online' : (m.status === 'reporting' ? 'reporting' : 'waiting'),
+          task: typeof m.task === 'string' ? m.task : '초대를 수락하면 입장합니다',
+          note: typeof m.note === 'string' ? m.note : '초대 링크로 참여를 기다리는 중입니다.'
+        });
+      });
+    }
+
+    if (data.messages && typeof data.messages === 'object') {
+      Object.keys(sent).forEach(room => {
+        if (!Array.isArray(data.messages[room])) return;
+        data.messages[room].forEach(m => {
+          if (!m || typeof m.text !== 'string' || !m.text.trim()) return;
+          sent[room].push({
+            text: m.text.slice(0,500),
+            time: typeof m.time === 'string' ? m.time : nowHM()
+          });
+        });
+      });
+    }
+  }
+
+  function addMessage(room, msg, scroll) {
+    const conf = CHAT_ROOMS[room];
+    const list = conf && document.querySelector(conf.list);
+    if (!list) return;
+    const art = document.createElement('article');
+    art.className = 'msg';
+    art.innerHTML = `<div class="avatar">🦊</div>
+      <div class="msg-main">
+        <div class="who"><b>신양재</b><span>대장님</span></div>
+        <div class="bubble"><p class="text">${esc(msg.text).replace(/\r?\n/g, '<br>')}</p></div>
+        <div class="msg-time">${esc(msg.time)}</div>
+      </div>`;
+    list.appendChild(art);
+    if (scroll) {
+      const sc = document.querySelector(`#room-${room} .stream`);
+      if (sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
+    }
+  }
+
+  function updateChatCounts() {
+    Object.entries(CHAT_ROOMS).forEach(([room, conf]) => {
+      const el = document.getElementById(conf.countEl);
+      const list = document.querySelector(conf.list);
+      const n = list ? list.querySelectorAll('.msg').length : 0;
+      if (el) el.textContent = conf.fmt(n);
+      if (room === 'hall') {
+        const tabCount = document.getElementById('tabCountHall');
+        if (tabCount) tabCount.textContent = n;
+      }
+    });
+  }
+
+  function sendMessage(room, input) {
+    const text = input.value.replace(/\s+/g, ' ').trim();
+    if (!text) { input.focus({preventScroll:true}); return; }
+    const msg = {text: text.slice(0,500), time: nowHM()};
+    sent[room].push(msg);
+    addMessage(room, msg, true);
+    updateChatCounts();
+    saveChat();
+    input.value = '';
+    input.focus({preventScroll:true});
+  }
+
+  document.querySelectorAll('.composer').forEach(form => {
+    const room = form.dataset.room;
+    const input = form.querySelector('.composer-input');
+    form.addEventListener('submit', e => { e.preventDefault(); sendMessage(room, input); });
+    input.addEventListener('keydown', e => {
+      /* 한글 조합 중 Enter는 전송하지 않음 */
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        sendMessage(room, input);
+      }
+    });
+  });
+
+  function renderChat() {
+    Object.keys(sent).forEach(room => sent[room].forEach(m => addMessage(room, m, false)));
+    updateChatCounts();
+  }
+
   /* ── 시작 ───────────────────────────────────────── */
+  loadChat();
   renderAll();
+  renderChat();
 </script>
 
 </body>
